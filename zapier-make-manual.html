@@ -1,0 +1,3159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zapier & Make × Claude コンテンツ販売 完全自動化マニュアル</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Space+Grotesk:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #0f0f1a;
+    --bg3: #13131f;
+    --surface: #1a1a2e;
+    --surface2: #16213e;
+    --accent: #7c3aed;
+    --accent2: #a855f7;
+    --accent3: #c084fc;
+    --gold: #f59e0b;
+    --gold2: #fbbf24;
+    --teal: #06b6d4;
+    --teal2: #22d3ee;
+    --green: #10b981;
+    --pink: #ec4899;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --border: rgba(124,58,237,0.2);
+    --border2: rgba(124,58,237,0.4);
+    --glow: 0 0 40px rgba(124,58,237,0.3);
+    --glow2: 0 0 60px rgba(168,85,247,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+
+  /* ===== NOISE TEXTURE ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ===== SIDEBAR NAV ===== */
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    width: 280px;
+    background: rgba(10,10,15,0.95);
+    border-right: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    z-index: 100;
+    overflow-y: auto;
+    padding: 24px 0;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+  .sidebar-logo {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .sidebar-logo .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .sidebar-logo h2 {
+    font-size: 13px;
+    color: var(--text2);
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .nav-section {
+    padding: 8px 0;
+  }
+
+  .nav-section-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 8px 24px;
+    display: block;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 24px;
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    position: relative;
+  }
+
+  .nav-item:hover, .nav-item.active {
+    color: var(--accent3);
+    border-left-color: var(--accent);
+    background: rgba(124,58,237,0.08);
+  }
+
+  .nav-item .nav-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(124,58,237,0.15);
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .main {
+    margin-left: 280px;
+    min-height: 100vh;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 80px 60px;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 80% at 20% 50%, rgba(124,58,237,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 60% at 80% 20%, rgba(6,182,212,0.1) 0%, transparent 50%),
+      radial-gradient(ellipse 50% 50% at 60% 80%, rgba(168,85,247,0.08) 0%, transparent 50%),
+      var(--bg);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(124,58,237,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 80%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 900px;
+    text-align: center;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border2);
+    background: rgba(124,58,237,0.1);
+    backdrop-filter: blur(10px);
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent3);
+    margin-bottom: 32px;
+    letter-spacing: 0.5px;
+  }
+
+  .hero-badge::before {
+    content: '✦';
+    color: var(--gold);
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 5vw, 68px);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent3) 50%, var(--teal2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-subtitle {
+    font-size: 18px;
+    color: var(--text2);
+    max-width: 600px;
+    margin: 0 auto 48px;
+    line-height: 1.7;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .hero-stat {
+    text-align: center;
+    padding: 20px 28px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .hero-stat:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--glow);
+  }
+
+  .hero-stat .num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+  }
+
+  .hero-stat .label {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  /* ===== FLOATING ORBS ===== */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    pointer-events: none;
+    animation: float 8s ease-in-out infinite;
+  }
+
+  .orb-1 { width: 300px; height: 300px; background: rgba(124,58,237,0.12); top: 10%; left: 5%; animation-delay: 0s; }
+  .orb-2 { width: 200px; height: 200px; background: rgba(6,182,212,0.1); top: 60%; right: 10%; animation-delay: 3s; }
+  .orb-3 { width: 150px; height: 150px; background: rgba(168,85,247,0.1); bottom: 10%; left: 30%; animation-delay: 6s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+
+  /* ===== SECTION STYLES ===== */
+  .section {
+    padding: 80px 60px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .section:nth-child(even) {
+    background: linear-gradient(180deg, transparent, rgba(124,58,237,0.02), transparent);
+  }
+
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 16px;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 24px;
+    height: 2px;
+    background: var(--accent2);
+    display: inline-block;
+  }
+
+  .section-title {
+    font-size: clamp(28px, 3vw, 44px);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff, var(--text));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .section-desc {
+    font-size: 16px;
+    color: var(--text2);
+    max-width: 700px;
+    margin-bottom: 48px;
+    line-height: 1.8;
+  }
+
+  /* ===== COMPARISON CARDS ===== */
+  .tool-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-bottom: 48px;
+  }
+
+  .tool-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .tool-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--teal));
+  }
+
+  .tool-card.zapier::before { background: linear-gradient(90deg, #ff6b35, #f7931e); }
+  .tool-card.make::before { background: linear-gradient(90deg, #6e40c9, #9b59b6); }
+
+  .tool-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(124,58,237,0.1);
+  }
+
+  .tool-logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 20px;
+  }
+
+  .zapier .tool-logo { background: linear-gradient(135deg, #ff6b35, #f7931e); }
+  .make .tool-logo { background: linear-gradient(135deg, #6e40c9, #9b59b6); }
+
+  .tool-card h3 {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+
+  .tool-card .tagline {
+    font-size: 13px;
+    color: var(--text3);
+    margin-bottom: 24px;
+    font-style: italic;
+  }
+
+  .tool-features {
+    list-style: none;
+    space-y: 12px;
+  }
+
+  .tool-features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text2);
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+
+  .tool-features li::before {
+    content: '→';
+    color: var(--accent2);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .tool-level {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .level-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .level-easy { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .level-pro { background: rgba(6,182,212,0.15); color: var(--teal); border: 1px solid rgba(6,182,212,0.3); }
+
+  /* ===== WORKFLOW EXAMPLES ===== */
+  .workflow-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 24px;
+  }
+
+  .workflow-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+  }
+
+  .workflow-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.4), var(--glow2);
+    border-color: var(--border2);
+  }
+
+  .workflow-header {
+    padding: 24px 28px;
+    background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(6,182,212,0.08));
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .workflow-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .workflow-header h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  .workflow-body {
+    padding: 24px 28px;
+  }
+
+  .workflow-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-bottom: 20px;
+  }
+
+  .flow-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    position: relative;
+  }
+
+  .flow-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 40px;
+    bottom: -10px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent), transparent);
+  }
+
+  .flow-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .flow-dot.trigger { background: rgba(245,158,11,0.2); color: var(--gold); border: 1px solid rgba(245,158,11,0.4); }
+  .flow-dot.action { background: rgba(124,58,237,0.2); color: var(--accent3); border: 1px solid var(--border2); }
+  .flow-dot.result { background: rgba(16,185,129,0.2); color: var(--green); border: 1px solid rgba(16,185,129,0.4); }
+
+  .flow-text { font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .flow-text strong { color: var(--text); font-weight: 600; }
+
+  .workflow-benefit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: rgba(16,185,129,0.08);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--green);
+  }
+
+  /* ===== MOCKUP SCREENS ===== */
+  .mockup-section {
+    margin-bottom: 48px;
+  }
+
+  .mockup-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mockup-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .browser-bar {
+    background: rgba(255,255,255,0.04);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .browser-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .browser-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+
+  .browser-url {
+    flex: 1;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--text3);
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .mockup-content {
+    padding: 32px;
+  }
+
+  /* Zapier Dashboard Mockup */
+  .zapier-dash {
+    min-height: 320px;
+  }
+
+  .zapier-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .zapier-logo-mock {
+    font-size: 20px;
+    font-weight: 900;
+    color: #ff6b35;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .zapier-nav {
+    display: flex;
+    gap: 20px;
+    font-size: 13px;
+    color: var(--text3);
+  }
+
+  .zapier-nav span.active-nav { color: #ff6b35; font-weight: 600; }
+
+  .zap-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .zap-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 13px;
+    transition: background 0.2s;
+  }
+
+  .zap-item:hover { background: rgba(255,255,255,0.06); }
+
+  .zap-toggle {
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .zap-toggle.on { background: var(--green); }
+  .zap-toggle.off { background: var(--text3); }
+
+  .zap-toggle::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: white;
+    top: 2px;
+    transition: left 0.2s;
+  }
+
+  .zap-toggle.on::after { left: 18px; }
+  .zap-toggle.off::after { left: 2px; }
+
+  .zap-apps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .app-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  .arrow-icon { color: var(--text3); font-size: 12px; }
+
+  .zap-name { color: var(--text); font-weight: 500; flex: 1; font-size: 13px; }
+  .zap-status { font-size: 11px; color: var(--text3); }
+  .zap-runs { font-size: 12px; color: var(--text2); }
+
+  /* Make.com Dashboard Mockup */
+  .make-dash { min-height: 320px; }
+
+  .make-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .make-logo-mock {
+    font-size: 20px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #6e40c9, #9b59b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .scenario-canvas {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    min-height: 200px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .canvas-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(124,58,237,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+
+  .scenario-nodes {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 20px 0;
+    overflow-x: auto;
+  }
+
+  .s-node {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid;
+    font-size: 22px;
+    flex-shrink: 0;
+    position: relative;
+    background: var(--surface2);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .s-node:hover { transform: scale(1.1); }
+
+  .s-node.trigger-node { border-color: var(--gold); box-shadow: 0 0 20px rgba(245,158,11,0.2); }
+  .s-node.action-node { border-color: var(--accent2); box-shadow: 0 0 20px rgba(168,85,247,0.2); }
+  .s-node.filter-node { border-color: var(--teal); box-shadow: 0 0 20px rgba(6,182,212,0.2); }
+  .s-node.result-node { border-color: var(--green); box-shadow: 0 0 20px rgba(16,185,129,0.2); }
+
+  .s-node .node-label {
+    font-size: 9px;
+    color: var(--text3);
+    margin-top: 4px;
+    text-align: center;
+    position: absolute;
+    bottom: -20px;
+    white-space: nowrap;
+  }
+
+  .s-connector {
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--teal));
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .s-connector::after {
+    content: '▶';
+    position: absolute;
+    right: -6px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--teal);
+    font-size: 10px;
+  }
+
+  /* ===== STEP-BY-STEP GUIDE ===== */
+  .steps-container {
+    position: relative;
+  }
+
+  .steps-container::before {
+    content: '';
+    position: absolute;
+    left: 28px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent), var(--teal), var(--green));
+  }
+
+  .step-item {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .step-num {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 0 30px rgba(124,58,237,0.4);
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-content {
+    flex: 1;
+    padding-top: 8px;
+  }
+
+  .step-content h3 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+
+  .step-content p {
+    font-size: 15px;
+    color: var(--text2);
+    line-height: 1.8;
+    margin-bottom: 16px;
+  }
+
+  .step-mockup {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-top: 20px;
+  }
+
+  .step-screen {
+    padding: 24px;
+    min-height: 120px;
+  }
+
+  /* UI Elements for mockups */
+  .ui-input {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--text2);
+    width: 100%;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ui-input .placeholder { color: var(--text3); }
+
+  .ui-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ui-btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+  .ui-btn-orange { background: linear-gradient(135deg, #ff6b35, #f7931e); color: #fff; }
+  .ui-btn-purple { background: linear-gradient(135deg, #6e40c9, #9b59b6); color: #fff; }
+  .ui-btn-outline { background: transparent; border: 1px solid var(--border2); color: var(--accent3); }
+
+  .app-search-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .app-search-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .app-search-item:hover {
+    background: rgba(124,58,237,0.15);
+    border-color: var(--border2);
+    color: var(--accent3);
+  }
+
+  .app-search-item .app-em { font-size: 22px; display: block; margin-bottom: 4px; }
+
+  /* ===== INFO BOXES ===== */
+  .info-box {
+    padding: 20px 24px;
+    border-radius: 14px;
+    margin: 24px 0;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .info-box-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+
+  .info-tip { background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.25); color: var(--text2); }
+  .info-tip .info-box-icon { color: var(--teal); }
+
+  .info-warn { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); color: var(--text2); }
+  .info-warn .info-box-icon { color: var(--gold); }
+
+  .info-success { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); color: var(--text2); }
+  .info-success .info-box-icon { color: var(--green); }
+
+  .info-leo { background: rgba(124,58,237,0.08); border-left: 4px solid var(--accent); color: var(--text2); border-radius: 0 14px 14px 0; }
+  .info-leo .info-box-icon { color: var(--accent3); }
+
+  /* ===== COMPARISON TABLE ===== */
+  .compare-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    font-size: 14px;
+  }
+
+  .compare-table thead tr {
+    background: rgba(124,58,237,0.15);
+  }
+
+  .compare-table th {
+    padding: 16px 20px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--accent3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-table th:not(:last-child) {
+    border-right: 1px solid var(--border);
+  }
+
+  .compare-table td {
+    padding: 14px 20px;
+    color: var(--text2);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    line-height: 1.6;
+  }
+
+  .compare-table td:not(:last-child) {
+    border-right: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .compare-table tbody tr:hover {
+    background: rgba(124,58,237,0.05);
+  }
+
+  .compare-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .td-good { color: var(--green); font-weight: 600; }
+  .td-ok { color: var(--gold); font-weight: 600; }
+  .td-bad { color: #f87171; font-weight: 600; }
+
+  /* ===== AUTOMATION FUNNEL ===== */
+  .funnel-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .funnel-stage {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  .funnel-stage:not(:last-child)::after {
+    content: '';
+    width: 2px;
+    height: 24px;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+    display: block;
+    margin: 0 auto;
+  }
+
+  .funnel-box {
+    width: 100%;
+    padding: 20px 28px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .funnel-box:hover {
+    border-color: var(--border2);
+    box-shadow: var(--glow2);
+  }
+
+  .funnel-box::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+  }
+
+  .funnel-acquisition::before { background: var(--gold); }
+  .funnel-nurture::before { background: var(--accent); }
+  .funnel-convert::before { background: var(--teal); }
+  .funnel-deliver::before { background: var(--green); }
+
+  .funnel-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .funnel-icon { font-size: 32px; flex-shrink: 0; }
+
+  .funnel-content h4 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .funnel-content p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+
+  .funnel-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .funnel-tag {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+
+  .tag-zapier { background: rgba(255,107,53,0.15); color: #ff6b35; border: 1px solid rgba(255,107,53,0.3); }
+  .tag-make { background: rgba(110,64,201,0.15); color: #9b59b6; border: 1px solid rgba(110,64,201,0.3); }
+  .tag-claude { background: rgba(124,58,237,0.15); color: var(--accent3); border: 1px solid var(--border2); }
+  .tag-line { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .tag-stripe { background: rgba(99,102,241,0.15); color: #818cf8; border: 1px solid rgba(99,102,241,0.3); }
+  .tag-notion { background: rgba(255,255,255,0.08); color: var(--text2); border: 1px solid rgba(255,255,255,0.15); }
+
+  /* ===== CODE BLOCK ===== */
+  .code-block {
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 12px;
+    padding: 20px 24px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #e2e8f0;
+    overflow-x: auto;
+    position: relative;
+    margin: 16px 0;
+  }
+
+  .code-block .code-label {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font-size: 10px;
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--text3);
+    letter-spacing: 1px;
+  }
+
+  .code-key { color: #c084fc; }
+  .code-val { color: #34d399; }
+  .code-str { color: #fbbf24; }
+  .code-comment { color: #64748b; font-style: italic; }
+
+  /* ===== PRICE CARDS ===== */
+  .price-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+  }
+
+  .price-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .price-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+  }
+
+  .price-card.featured {
+    border-color: var(--accent2);
+    box-shadow: 0 0 40px rgba(124,58,237,0.15);
+  }
+
+  .price-card.featured::before {
+    content: '推奨';
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 12px;
+    color: #fff;
+  }
+
+  .price-tool { font-size: 12px; color: var(--text3); margin-bottom: 8px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+  .price-plan { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 12px; }
+  .price-amount { font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700; color: #fff; line-height: 1; }
+  .price-amount span { font-size: 16px; color: var(--text3); font-weight: 400; }
+  .price-per { font-size: 13px; color: var(--text3); margin-bottom: 24px; }
+  .price-features { list-style: none; }
+  .price-features li {
+    font-size: 13px;
+    color: var(--text2);
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .price-features li::before { content: '✓'; color: var(--green); font-weight: 700; }
+
+  /* ===== FINAL CTA ===== */
+  .cta-section {
+    padding: 100px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(124,58,237,0.12) 0%, transparent 70%);
+  }
+
+  .cta-content { position: relative; z-index: 2; }
+
+  .cta-content h2 {
+    font-size: clamp(32px, 4vw, 56px);
+    font-weight: 900;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #fff, var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .cta-content p {
+    font-size: 18px;
+    color: var(--text2);
+    margin-bottom: 40px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.7;
+  }
+
+  .cta-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .cta-btn {
+    padding: 16px 36px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cta-btn-main {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    box-shadow: 0 8px 30px rgba(124,58,237,0.4);
+  }
+
+  .cta-btn-main:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(124,58,237,0.6);
+  }
+
+  .cta-btn-sec {
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    border: 1px solid var(--border2);
+  }
+
+  .cta-btn-sec:hover {
+    background: rgba(255,255,255,0.1);
+  }
+
+  /* ===== CAPTION STYLE ===== */
+  .caption {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 12px;
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .caption::before { content: '▲'; font-style: normal; color: var(--accent); font-size: 10px; }
+
+  /* ===== HIGHLIGHT TEXT ===== */
+  .highlight { color: var(--accent3); font-weight: 700; }
+  .highlight-gold { color: var(--gold); font-weight: 700; }
+  .highlight-teal { color: var(--teal2); font-weight: 700; }
+  .highlight-green { color: var(--green); font-weight: 700; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .main { margin-left: 0; }
+    .hero { padding: 60px 24px; }
+    .section { padding: 60px 24px; }
+    .tool-grid { grid-template-columns: 1fr; }
+    .app-search-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ===== SCROLL ANIMATIONS ===== */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===== TOC BADGE ===== */
+  .toc-progress {
+    position: fixed;
+    top: 0;
+    left: 280px;
+    right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.05);
+    z-index: 50;
+  }
+
+  .toc-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--teal));
+    width: 0%;
+    transition: width 0.1s;
+  }
+
+  /* Sub section badges */
+  .sub-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  .badge-orange { background: rgba(255,107,53,0.15); color: #ff6b35; border: 1px solid rgba(255,107,53,0.3); }
+  .badge-purple { background: rgba(110,64,201,0.15); color: #9b59b6; border: 1px solid rgba(110,64,201,0.3); }
+  .badge-blue { background: rgba(6,182,212,0.15); color: var(--teal); border: 1px solid rgba(6,182,212,0.3); }
+  .badge-green { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .badge-gold { background: rgba(245,158,11,0.15); color: var(--gold); border: 1px solid rgba(245,158,11,0.3); }
+
+  /* grid 2col text */
+  .text-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin: 24px 0;
+  }
+
+  @media (max-width: 700px) {
+    .text-grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .text-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+
+  .text-box h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .text-box p, .text-box li {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  .text-box ul { list-style: none; padding: 0; }
+  .text-box ul li { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.03); display: flex; gap: 8px; align-items: flex-start; }
+  .text-box ul li::before { content: '›'; color: var(--accent2); font-size: 16px; flex-shrink: 0; line-height: 1.5; }
+
+  /* timeline */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+
+  .tl-item {
+    display: flex;
+    gap: 20px;
+    padding-bottom: 32px;
+    position: relative;
+  }
+
+  .tl-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 32px;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent), transparent);
+  }
+
+  .tl-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    box-shadow: 0 0 16px rgba(124,58,237,0.4);
+  }
+
+  .tl-content h4 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .tl-content p {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  /* Chapter heading */
+  .chapter-number {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 80px;
+    font-weight: 700;
+    opacity: 0.06;
+    position: absolute;
+    right: 60px;
+    top: 40px;
+    color: var(--accent);
+    pointer-events: none;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-badge">📖 完全マニュアル</div>
+    <h2>Zapier & Make × Claude<br>コンテンツ販売 自動化</h2>
+  </div>
+
+  <div class="nav-section">
+    <span class="nav-section-title">基礎知識</span>
+    <a class="nav-item active" href="#intro">
+      <span class="nav-num">1</span> はじめに
+    </a>
+    <a class="nav-item" href="#what-zapier">
+      <span class="nav-num">2</span> Zapierとは
+    </a>
+    <a class="nav-item" href="#what-make">
+      <span class="nav-num">3</span> Makeとは
+    </a>
+    <a class="nav-item" href="#compare">
+      <span class="nav-num">4</span> どちらを選ぶか
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <span class="nav-section-title">実践ワークフロー</span>
+    <a class="nav-item" href="#workflow-examples">
+      <span class="nav-num">5</span> 具体的な自動化例
+    </a>
+    <a class="nav-item" href="#funnel">
+      <span class="nav-num">6</span> コンテンツ販売ファネル
+    </a>
+    <a class="nav-item" href="#claude-connect">
+      <span class="nav-num">7</span> Claude連携設定
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <span class="nav-section-title">操作マニュアル</span>
+    <a class="nav-item" href="#zapier-guide">
+      <span class="nav-num">8</span> Zapier操作手順
+    </a>
+    <a class="nav-item" href="#make-guide">
+      <span class="nav-num">9</span> Make操作手順
+    </a>
+    <a class="nav-item" href="#advanced">
+      <span class="nav-num">10</span> 応用・上級設定
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <span class="nav-section-title">まとめ</span>
+    <a class="nav-item" href="#pricing">
+      <span class="nav-num">11</span> 料金プラン
+    </a>
+    <a class="nav-item" href="#roadmap">
+      <span class="nav-num">12</span> 実践ロードマップ
+    </a>
+  </div>
+</nav>
+
+<!-- PROGRESS BAR -->
+<div class="toc-progress">
+  <div class="toc-bar" id="progressBar"></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="intro">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge">2025年最新版 ｜ Claude × 自動化ツール 完全解説マニュアル</div>
+      <h1>Zapier & Make × Claude<br>コンテンツ販売<br>完全自動化の教科書</h1>
+      <p class="hero-subtitle">
+        ZapierとMakeをClaudeと連携させれば、集客・ナーチャリング・販売・納品まで<br>
+        すべてが自動で動く「働かなくても売れる仕組み」が完成する。
+      </p>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="num">7,000+</span>
+          <span class="label">Zapier連携アプリ数</span>
+        </div>
+        <div class="hero-stat">
+          <span class="num">1,700+</span>
+          <span class="label">Make連携アプリ数</span>
+        </div>
+        <div class="hero-stat">
+          <span class="num">∞</span>
+          <span class="label">Claude AIの組み合わせ</span>
+        </div>
+        <div class="hero-stat">
+          <span class="num">24h</span>
+          <span class="label">稼働する自動ファネル</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 1: INTRO TEXT ===== -->
+  <section class="section fade-in" id="why">
+    <div class="chapter-number">01</div>
+    <div class="section-label">なぜ今、自動化なのか</div>
+    <h2 class="section-title">「手動で売る時代」は<br>もう終わっている</h2>
+    <p class="section-desc">
+      スレッズで集客して、noteでコンテンツを売って、LINEでフォローして。全部ひとりでやってたら、時間がいくらあっても足りない。でも、ぼくのようにZapierやMakeを使えば話は変わる。
+    </p>
+
+    <div class="info-box info-leo">
+      <span class="info-box-icon">💬</span>
+      <div>
+        <strong style="color: var(--accent3); display: block; margin-bottom: 6px;">レオより</strong>
+        ぼくはフォロワー3000人で月収1600万円を達成したとき、ほとんどの作業を自動化していた。
+        投稿を見てフォローしてくれた人が、LINEに登録して、ステップ配信を受けて、コンテンツを買う。
+        その全部の流れを、ぼくが寝ている間もZapierとMakeが動かしてくれていた。これが【仕組みで売る】ということ。
+        今日は、その具体的な設定方法を全部見せる。
+      </div>
+    </div>
+
+    <div class="text-grid-2">
+      <div class="text-box">
+        <h4>😓 自動化前の状態</h4>
+        <ul>
+          <li>毎日手動で投稿・返信</li>
+          <li>LINEの問い合わせに1件ずつ対応</li>
+          <li>購入者にメールを手送り</li>
+          <li>Notionに手動でデータ入力</li>
+          <li>コンテンツ更新を忘れる</li>
+          <li>ストレスで継続が困難になる</li>
+        </ul>
+      </div>
+      <div class="text-box">
+        <h4>🚀 自動化後の状態</h4>
+        <ul>
+          <li>LINE登録を自動でNotionに記録</li>
+          <li>購入直後に自動で納品メール送信</li>
+          <li>ClaudeがAIでコンテンツを自動生成</li>
+          <li>Stripeの支払いを自動でSlackに通知</li>
+          <li>フォロワーのエンゲージを自動分析</li>
+          <li>寝ながら収益が発生する</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2: WHAT IS ZAPIER ===== -->
+  <section class="section fade-in" id="what-zapier">
+    <div class="chapter-number">02</div>
+    <div class="section-label">ツール解説①</div>
+    <h2 class="section-title">Zapierとは何か</h2>
+    <p class="section-desc">
+      一言でいえば、「異なるアプリ同士をつなぐ接着剤」。コードを書かなくても、アプリとアプリを条件付きでつなぎ、自動化フローを作れるノーコードツールだ。
+    </p>
+
+    <div class="sub-badge badge-orange">🟠 Zapier</div>
+
+    <!-- Zapier Dashboard Mockup -->
+    <div class="mockup-section">
+      <div class="mockup-label">📸 スクリーン① Zapierダッシュボード（マイZaps一覧）</div>
+      <div class="mockup-container">
+        <div class="browser-bar">
+          <div class="browser-dots">
+            <div class="browser-dot dot-r"></div>
+            <div class="browser-dot dot-y"></div>
+            <div class="browser-dot dot-g"></div>
+          </div>
+          <div class="browser-url">🔒 zapier.com/app/zaps</div>
+        </div>
+        <div class="mockup-content zapier-dash">
+          <div class="zapier-header-bar">
+            <div class="zapier-logo-mock">⚡ Zapier</div>
+            <div class="zapier-nav">
+              <span>Home</span>
+              <span class="active-nav">Zaps</span>
+              <span>Tables</span>
+              <span>Interfaces</span>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h3 style="font-size:16px; font-weight:700; color:#fff;">マイ Zaps（6件）</h3>
+            <div class="ui-btn ui-btn-orange">＋ Zapを作成</div>
+          </div>
+
+          <div class="zap-list">
+            <div class="zap-item">
+              <div class="zap-toggle on"></div>
+              <div class="zap-apps">
+                <div class="app-icon" style="background:#06c755">🟢</div>
+                <span class="arrow-icon">→</span>
+                <div class="app-icon" style="background:#4a154b">📋</div>
+                <span class="arrow-icon">→</span>
+                <div class="app-icon" style="background:#7c3aed">🤖</div>
+              </div>
+              <div class="zap-name">LINE登録→Notion記録→Claudeウェルカム文生成</div>
+              <div class="zap-runs" style="color:var(--green)">✓ 1,243回</div>
+            </div>
+            <div class="zap-item">
+              <div class="zap-toggle on"></div>
+              <div class="zap-apps">
+                <div class="app-icon" style="background:#635bff">💳</div>
+                <span class="arrow-icon">→</span>
+                <div class="app-icon" style="background:#4a154b">📬</div>
+                <span class="arrow-icon">→</span>
+                <div class="app-icon" style="background:#4a154b">📋</div>
+              </div>
+              <div class="zap-name">Stripe決済→Gmailで納品→Notionに顧客追加</div>
+              <div class="zap-runs" style="color:var(--green)">✓ 387回</div>
+            </div>
+            <div class="zap-item">
+              <div class="zap-toggle on"></div>
+              <div class="zap-apps">
+                <div class="app-icon" style="background:#ff6b35">📅</div>
+                <span class="arrow-icon">→</span>
+                <div class="app-icon" style="background:#7c3aed">🤖</div>
+                <span class="arrow-icon">→</span>
+                <div class="app-icon" style="background:#06c755">🟢</div>
+              </div>
+              <div class="zap-name">毎朝9時→Claude投稿文生成→LINEに配信</div>
+              <div class="zap-runs" style="color:var(--green)">✓ 96回</div>
+            </div>
+            <div class="zap-item">
+              <div class="zap-toggle off"></div>
+              <div class="zap-apps">
+                <div class="app-icon" style="background:#1877f2">💬</div>
+                <span class="arrow-icon">→</span>
+                <div class="app-icon" style="background:#7c3aed">🤖</div>
+              </div>
+              <div class="zap-name">Threadsコメント→Claude自動返信文生成</div>
+              <div class="zap-status">⏸ 停止中</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="caption">Zapierのダッシュボード。作成したZap（自動化フロー）の一覧とオン/オフ切り替え、実行回数が確認できる。</p>
+    </div>
+
+    <div class="text-grid-2">
+      <div class="text-box">
+        <h4>🔑 Zapierの核心的な概念</h4>
+        <ul>
+          <li><strong style="color:#ff6b35">Zap</strong>：1つの自動化フロー（例：「Aが起きたらBをする」）</li>
+          <li><strong style="color:#ff6b35">Trigger（トリガー）</strong>：自動化のきっかけとなるイベント</li>
+          <li><strong style="color:#ff6b35">Action（アクション）</strong>：トリガーに反応して実行される処理</li>
+          <li><strong style="color:#ff6b35">Filter</strong>：条件を満たすときだけ動かすフィルター</li>
+          <li><strong style="color:#ff6b35">Formatter</strong>：データを変換・加工するステップ</li>
+        </ul>
+      </div>
+      <div class="text-box">
+        <h4>🌟 Zapierが得意なこと</h4>
+        <ul>
+          <li>7,000以上のアプリと連携できる圧倒的な対応範囲</li>
+          <li>英語UIだが直感的で初心者でも始めやすい</li>
+          <li>シンプルな直線型のフローが作りやすい</li>
+          <li>Claude（Anthropic）との公式連携あり</li>
+          <li>無料プランでも基本的なZapが作れる</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="info-box info-tip">
+      <span class="info-box-icon">💡</span>
+      <div>
+        <strong>Zapierの仕組みをざっくり理解する例</strong><br>
+        「Stripeで決済が完了した（トリガー）→ GmailでPDFを添付して送信する（アクション）→ Notionのデータベースに顧客情報を追加する（アクション）」
+        という3ステップの自動化が、1つのZapで完成する。これをぼくたちコンテンツ販売者が使うと、購入者への納品が完全に無人化できる。
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3: WHAT IS MAKE ===== -->
+  <section class="section fade-in" id="what-make">
+    <div class="chapter-number">03</div>
+    <div class="section-label">ツール解説②</div>
+    <h2 class="section-title">Makeとは何か</h2>
+    <p class="section-desc">
+      Makeは「視覚的なフロー設計」が最大の武器。複雑な分岐・ループ・データ変換を視覚的なキャンバス上で設計でき、より高度な自動化が実現できる中〜上級者向けツールだ。
+    </p>
+
+    <div class="sub-badge badge-purple">🟣 Make（旧Integromat）</div>
+
+    <!-- Make Canvas Mockup -->
+    <div class="mockup-section">
+      <div class="mockup-label">📸 スクリーン② Makeシナリオ編集キャンバス</div>
+      <div class="mockup-container">
+        <div class="browser-bar">
+          <div class="browser-dots">
+            <div class="browser-dot dot-r"></div>
+            <div class="browser-dot dot-y"></div>
+            <div class="browser-dot dot-g"></div>
+          </div>
+          <div class="browser-url">🔒 make.com/app/scenarios/edit</div>
+        </div>
+        <div class="mockup-content make-dash">
+          <div class="make-header-bar">
+            <div style="display:flex; align-items:center; gap:16px;">
+              <div class="make-logo-mock">Make</div>
+              <div style="font-size:13px; color:var(--text3)">シナリオ：コンテンツ販売完全自動化</div>
+            </div>
+            <div style="display:flex; gap:12px;">
+              <div class="ui-btn ui-btn-outline">▶ テスト実行</div>
+              <div class="ui-btn ui-btn-purple">💾 保存</div>
+            </div>
+          </div>
+
+          <div class="scenario-canvas">
+            <div class="canvas-grid"></div>
+            <div class="scenario-nodes" style="padding: 40px 20px;">
+              <div class="s-node trigger-node">
+                🟢
+                <span class="node-label">LINE登録</span>
+              </div>
+              <div class="s-connector"></div>
+              <div class="s-node action-node">
+                🤖
+                <span class="node-label">Claude AI</span>
+              </div>
+              <div class="s-connector"></div>
+              <div class="s-node filter-node">
+                🔀
+                <span class="node-label">フィルター</span>
+              </div>
+              <div class="s-connector"></div>
+              <div class="s-node action-node">
+                📋
+                <span class="node-label">Notion記録</span>
+              </div>
+              <div class="s-connector"></div>
+              <div class="s-node action-node">
+                📧
+                <span class="node-label">Gmail送信</span>
+              </div>
+              <div class="s-connector"></div>
+              <div class="s-node result-node">
+                ✅
+                <span class="node-label">完了</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:16px; margin-top:20px; font-size:12px; color:var(--text3);">
+            <span>🟡 トリガー</span>
+            <span>🟣 アクション</span>
+            <span>🔵 フィルター</span>
+            <span>🟢 完了</span>
+            <span style="margin-left:auto">最終実行: 3分前 ｜ 今月: 1,247オペレーション</span>
+          </div>
+        </div>
+      </div>
+      <p class="caption">Makeのシナリオキャンバス。ノードをドラッグ&ドロップで配置し、視覚的に複雑な自動化フローを設計できる。分岐・ループ・フィルターも直感的に追加可能。</p>
+    </div>
+
+    <div class="text-grid-2">
+      <div class="text-box">
+        <h4>🔑 Makeの核心的な概念</h4>
+        <ul>
+          <li><strong style="color:#9b59b6">シナリオ</strong>：1つの自動化フロー（Zapierの「Zap」に相当）</li>
+          <li><strong style="color:#9b59b6">モジュール</strong>：各ノード（接続する処理ブロック）</li>
+          <li><strong style="color:#9b59b6">ルーター</strong>：条件分岐で処理を分ける機能</li>
+          <li><strong style="color:#9b59b6">イテレーター</strong>：配列データをループ処理する機能</li>
+          <li><strong style="color:#9b59b6">アグリゲーター</strong>：複数のデータをまとめる機能</li>
+        </ul>
+      </div>
+      <div class="text-box">
+        <h4>🌟 Makeが得意なこと</h4>
+        <ul>
+          <li>複雑な条件分岐・ループ処理に圧倒的に強い</li>
+          <li>キャンバス式で視覚的にフロー全体が把握できる</li>
+          <li>無料プランで月1,000オペレーション使える</li>
+          <li>データ変換・加工が柔軟にできる</li>
+          <li>Claude（HTTP経由）との連携も可能</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 4: COMPARE ===== -->
+  <section class="section fade-in" id="compare">
+    <div class="chapter-number">04</div>
+    <div class="section-label">どちらを選ぶか</div>
+    <h2 class="section-title">Zapier vs Make<br>徹底比較</h2>
+    <p class="section-desc">
+      正直に言うと、ぼくは両方使っている。シンプルな自動化はZapier、複雑な分岐が必要なものはMakeという使い分けが最強だ。でも「どちらか1つ」で始めるなら、この比較を参考にして。
+    </p>
+
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>比較項目</th>
+          <th>🟠 Zapier</th>
+          <th>🟣 Make</th>
+          <th>コンテンツ販売での推奨</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>難易度</strong></td>
+          <td class="td-good">★★☆☆☆ 簡単</td>
+          <td class="td-ok">★★★☆☆ 中級</td>
+          <td>初心者 → Zapier</td>
+        </tr>
+        <tr>
+          <td><strong>連携アプリ数</strong></td>
+          <td class="td-good">7,000以上</td>
+          <td class="td-ok">1,700以上</td>
+          <td>幅広さならZapier</td>
+        </tr>
+        <tr>
+          <td><strong>無料プラン</strong></td>
+          <td class="td-ok">月100タスク</td>
+          <td class="td-good">月1,000オペレーション</td>
+          <td>無料なら Make が断然お得</td>
+        </tr>
+        <tr>
+          <td><strong>複雑な分岐</strong></td>
+          <td class="td-bad">△ 制限あり</td>
+          <td class="td-good">◎ 得意</td>
+          <td>複雑な条件 → Make</td>
+        </tr>
+        <tr>
+          <td><strong>Claude公式連携</strong></td>
+          <td class="td-good">◎ 公式あり</td>
+          <td class="td-ok">○ HTTP経由で可能</td>
+          <td>Claude連携 → Zapier</td>
+        </tr>
+        <tr>
+          <td><strong>UIデザイン</strong></td>
+          <td class="td-ok">シンプルリスト型</td>
+          <td class="td-good">視覚的キャンバス型</td>
+          <td>好みによる</td>
+        </tr>
+        <tr>
+          <td><strong>価格（有料最安）</strong></td>
+          <td class="td-bad">約$20/月〜</td>
+          <td class="td-good">約$9/月〜</td>
+          <td>コスパは Make</td>
+        </tr>
+        <tr>
+          <td><strong>日本語対応</strong></td>
+          <td class="td-bad">英語のみ</td>
+          <td class="td-ok">一部日本語あり</td>
+          <td>Make の方が親切</td>
+        </tr>
+        <tr>
+          <td><strong>ループ・繰り返し</strong></td>
+          <td class="td-bad">△ 制限あり</td>
+          <td class="td-good">◎ 標準搭載</td>
+          <td>バルク処理 → Make</td>
+        </tr>
+        <tr>
+          <td><strong>Claude.aiコネクタ</strong></td>
+          <td class="td-good">◎ ダイレクト接続</td>
+          <td class="td-ok">○ HTTP APIで接続</td>
+          <td>簡単さ → Zapier</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="info-box info-warn">
+      <span class="info-box-icon">⚠️</span>
+      <div>
+        <strong>レオの結論</strong>：初心者はZapierから始めて、慣れたらMakeを並行して使うのがベスト。
+        特に「Claude連携を最速で始めたい」なら、Zapierの公式Claude（Anthropic）コネクタが最も簡単。
+        コスト重視なら、Make無料プランで月1,000オペレーションは十分試せる。
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 5: WORKFLOW EXAMPLES ===== -->
+  <section class="section fade-in" id="workflow-examples">
+    <div class="chapter-number">05</div>
+    <div class="section-label">実践ワークフロー</div>
+    <h2 class="section-title">コンテンツ販売で<br>使える自動化の具体例</h2>
+    <p class="section-desc">
+      「具体的に何を自動化できるの？」という疑問に全部答える。ぼくが実際に使っているもの、そして「これ知ってたら早かった」というものを全部まとめた。
+    </p>
+
+    <div class="workflow-grid">
+
+      <!-- Workflow 1 -->
+      <div class="workflow-card">
+        <div class="workflow-header">
+          <div class="workflow-icon" style="background:rgba(6,182,212,0.15)">🟢</div>
+          <h3>LINE登録→Notion記録→ウェルカム配信</h3>
+        </div>
+        <div class="workflow-body">
+          <div class="workflow-flow">
+            <div class="flow-step">
+              <div class="flow-dot trigger">▶</div>
+              <div class="flow-text"><strong>トリガー</strong>：LINE公式アカウントに新規友だち登録</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot action">1</div>
+              <div class="flow-text"><strong>アクション①</strong>：NotionDBに顧客情報（名前・日時）を自動記録</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot action">2</div>
+              <div class="flow-text"><strong>アクション②</strong>：Claude AIがそのユーザー向けウェルカムメッセージ生成</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot result">✓</div>
+              <div class="flow-text"><strong>結果</strong>：LINEで個別感のあるウェルカムメッセージを自動送信</div>
+            </div>
+          </div>
+          <div class="workflow-benefit">✅ 毎日の手動フォローが完全消滅。登録者体験も向上する</div>
+          <div class="funnel-tags" style="margin-top:12px;">
+            <span class="funnel-tag tag-zapier">Zapier</span>
+            <span class="funnel-tag tag-line">LINE</span>
+            <span class="funnel-tag tag-claude">Claude</span>
+            <span class="funnel-tag tag-notion">Notion</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workflow 2 -->
+      <div class="workflow-card">
+        <div class="workflow-header">
+          <div class="workflow-icon" style="background:rgba(245,158,11,0.15)">💳</div>
+          <h3>Stripe決済→PDF納品→顧客管理自動化</h3>
+        </div>
+        <div class="workflow-body">
+          <div class="workflow-flow">
+            <div class="flow-step">
+              <div class="flow-dot trigger">▶</div>
+              <div class="flow-text"><strong>トリガー</strong>：Stripeで決済が完了した瞬間</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot action">1</div>
+              <div class="flow-text"><strong>アクション①</strong>：GmailでPDF・コンテンツURLを自動送信</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot action">2</div>
+              <div class="flow-text"><strong>アクション②</strong>：Notionの顧客DBに購入情報・ステータス追加</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot result">✓</div>
+              <div class="flow-text"><strong>結果</strong>：Slackに売上通知 ＆ LINE VIPリストに自動追加</div>
+            </div>
+          </div>
+          <div class="workflow-benefit">✅ 購入から納品まで完全無人化。深夜の購入も即対応</div>
+          <div class="funnel-tags" style="margin-top:12px;">
+            <span class="funnel-tag tag-make">Make</span>
+            <span class="funnel-tag tag-stripe">Stripe</span>
+            <span class="funnel-tag tag-notion">Notion</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workflow 3 -->
+      <div class="workflow-card">
+        <div class="workflow-header">
+          <div class="workflow-icon" style="background:rgba(124,58,237,0.15)">🤖</div>
+          <h3>毎朝スケジュール→Claude生成→SNS自動投稿</h3>
+        </div>
+        <div class="workflow-body">
+          <div class="workflow-flow">
+            <div class="flow-step">
+              <div class="flow-dot trigger">▶</div>
+              <div class="flow-text"><strong>トリガー</strong>：毎朝9時（スケジュールトリガー）</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot action">1</div>
+              <div class="flow-text"><strong>アクション①</strong>：Claude AIがその日のテーマで心理学投稿文を生成</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot action">2</div>
+              <div class="flow-text"><strong>アクション②</strong>：Notionの投稿カレンダーに自動保存</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot result">✓</div>
+              <div class="flow-text"><strong>結果</strong>：Slackで確認通知→承認後にThreadsへ投稿</div>
+            </div>
+          </div>
+          <div class="workflow-benefit">✅ 毎日のコンテンツ生成作業が自動化。ネタ切れゼロ</div>
+          <div class="funnel-tags" style="margin-top:12px;">
+            <span class="funnel-tag tag-zapier">Zapier</span>
+            <span class="funnel-tag tag-claude">Claude</span>
+            <span class="funnel-tag tag-notion">Notion</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workflow 4 -->
+      <div class="workflow-card">
+        <div class="workflow-header">
+          <div class="workflow-icon" style="background:rgba(16,185,129,0.15)">📧</div>
+          <h3>メルマガ読者→ステップメール→セール案内</h3>
+        </div>
+        <div class="workflow-body">
+          <div class="workflow-flow">
+            <div class="flow-step">
+              <div class="flow-dot trigger">▶</div>
+              <div class="flow-text"><strong>トリガー</strong>：フォームからメールアドレス登録</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot action">1</div>
+              <div class="flow-text"><strong>アクション①</strong>：Day1〜7の教育メールをスケジュール送信</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot action">2</div>
+              <div class="flow-text"><strong>アクション②</strong>：開封率をチェックし、未開封者に別経路</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot result">✓</div>
+              <div class="flow-text"><strong>結果</strong>：Day8にコンテンツのセールスメール自動送信</div>
+            </div>
+          </div>
+          <div class="workflow-benefit">✅ 教育→販売の流れが完全自動。LTVが劇的に上がる</div>
+          <div class="funnel-tags" style="margin-top:12px;">
+            <span class="funnel-tag tag-make">Make</span>
+            <span class="funnel-tag tag-claude">Claude</span>
+            <span class="funnel-tag tag-stripe">Stripe</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workflow 5 -->
+      <div class="workflow-card">
+        <div class="workflow-header">
+          <div class="workflow-icon" style="background:rgba(236,72,153,0.15)">📊</div>
+          <h3>週次レポート自動生成→Slackに送信</h3>
+        </div>
+        <div class="workflow-body">
+          <div class="workflow-flow">
+            <div class="flow-step">
+              <div class="flow-dot trigger">▶</div>
+              <div class="flow-text"><strong>トリガー</strong>：毎週月曜朝8時</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot action">1</div>
+              <div class="flow-text"><strong>アクション①</strong>：Notionから1週間の売上・登録者データ取得</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot action">2</div>
+              <div class="flow-text"><strong>アクション②</strong>：ClaudeがデータをもとにKPI分析文章を生成</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot result">✓</div>
+              <div class="flow-text"><strong>結果</strong>：週次レポートがSlackに自動投稿される</div>
+            </div>
+          </div>
+          <div class="workflow-benefit">✅ 数字の確認と分析が完全自動。経営判断が早くなる</div>
+          <div class="funnel-tags" style="margin-top:12px;">
+            <span class="funnel-tag tag-make">Make</span>
+            <span class="funnel-tag tag-claude">Claude</span>
+            <span class="funnel-tag tag-notion">Notion</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workflow 6 -->
+      <div class="workflow-card">
+        <div class="workflow-header">
+          <div class="workflow-icon" style="background:rgba(245,158,11,0.15)">🔔</div>
+          <h3>購入後フォロー→レビュー収集→リピーター育成</h3>
+        </div>
+        <div class="workflow-body">
+          <div class="workflow-flow">
+            <div class="flow-step">
+              <div class="flow-dot trigger">▶</div>
+              <div class="flow-text"><strong>トリガー</strong>：Stripe決済完了から7日後</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot action">1</div>
+              <div class="flow-text"><strong>アクション①</strong>：ClaudeがAI生成した個別フォローメール送信</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot action">2</div>
+              <div class="flow-text"><strong>アクション②</strong>：レビュー回答をGoogleフォームで自動収集</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot result">✓</div>
+              <div class="flow-text"><strong>結果</strong>：アップセル商品の案内を自動送信→リピート率UP</div>
+            </div>
+          </div>
+          <div class="workflow-benefit">✅ 購入後の関係構築を自動化。LTVが最大化される</div>
+          <div class="funnel-tags" style="margin-top:12px;">
+            <span class="funnel-tag tag-zapier">Zapier</span>
+            <span class="funnel-tag tag-claude">Claude</span>
+            <span class="funnel-tag tag-stripe">Stripe</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== SECTION 6: FUNNEL ===== -->
+  <section class="section fade-in" id="funnel">
+    <div class="chapter-number">06</div>
+    <div class="section-label">全体設計図</div>
+    <h2 class="section-title">コンテンツ販売<br>完全自動化ファネル</h2>
+    <p class="section-desc">
+      ZapierとMakeとClaudeを組み合わせると、こういう全体像になる。集客から販売・納品・リピート獲得まで、すべてのステージで自動化が効く。
+    </p>
+
+    <div class="funnel-container">
+
+      <div class="funnel-stage">
+        <div class="funnel-box funnel-acquisition">
+          <div class="funnel-row">
+            <div class="funnel-icon">📡</div>
+            <div class="funnel-content">
+              <h4>STAGE 1｜集客・認知</h4>
+              <p>
+                スレッズやnoteで投稿を見たユーザーが、LINEやメルマガに登録する。
+                Claudeが毎朝投稿文を自動生成し、Notionに保存。承認後にThreadsへ配信。
+                スケジュール投稿でコンテンツ量産が無人化できる。
+              </p>
+              <div class="funnel-tags">
+                <span class="funnel-tag tag-claude">Claude 投稿生成</span>
+                <span class="funnel-tag tag-zapier">Zapier スケジュール</span>
+                <span class="funnel-tag tag-notion">Notion カレンダー</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="funnel-stage">
+        <div class="funnel-box funnel-nurture">
+          <div class="funnel-row">
+            <div class="funnel-icon">📚</div>
+            <div class="funnel-content">
+              <h4>STAGE 2｜教育・信頼構築</h4>
+              <p>
+                LINE登録→ウェルカムメッセージ自動送信→ステップ配信で教育コンテンツ提供。
+                Claudeがユーザーのプロフィールをもとにパーソナライズされたメッセージを生成。
+                エンゲージメントが高いユーザーはVIPリストに自動振り分け。
+              </p>
+              <div class="funnel-tags">
+                <span class="funnel-tag tag-line">LINE ステップ配信</span>
+                <span class="funnel-tag tag-claude">Claude パーソナライズ</span>
+                <span class="funnel-tag tag-make">Make 分岐処理</span>
+                <span class="funnel-tag tag-notion">Notion 顧客DB</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="funnel-stage">
+        <div class="funnel-box funnel-convert">
+          <div class="funnel-row">
+            <div class="funnel-icon">💰</div>
+            <div class="funnel-content">
+              <h4>STAGE 3｜販売・決済</h4>
+              <p>
+                セールスLINEメッセージを自動配信→StripeのURLをクリックして決済。
+                Stripeの決済完了イベントをトリガーに、購入確認メール・Slack通知・Notion記録が
+                瞬時に自動実行される。深夜の購入にも即対応。
+              </p>
+              <div class="funnel-tags">
+                <span class="funnel-tag tag-stripe">Stripe 決済</span>
+                <span class="funnel-tag tag-zapier">Zapier トリガー</span>
+                <span class="funnel-tag tag-notion">Notion 売上記録</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="funnel-stage">
+        <div class="funnel-box funnel-deliver">
+          <div class="funnel-row">
+            <div class="funnel-icon">🎁</div>
+            <div class="funnel-content">
+              <h4>STAGE 4｜納品・リピーター育成</h4>
+              <p>
+                決済完了と同時にGmailでPDF・URL自動送信で即納品。
+                7日後にフォローメール→レビュー収集→アップセル案内まで自動。
+                購入履歴をもとにClaudeが最適な次商品を提案するメールを自動生成して送信。
+              </p>
+              <div class="funnel-tags">
+                <span class="funnel-tag tag-claude">Claude アップセル提案</span>
+                <span class="funnel-tag tag-make">Make 遅延実行</span>
+                <span class="funnel-tag tag-stripe">Stripe LTV追跡</span>
+                <span class="funnel-tag tag-notion">Notion リピーターDB</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="info-box info-leo" style="margin-top:40px;">
+      <span class="info-box-icon">💬</span>
+      <div>
+        このファネル全体を完全に稼働させれば、ぼくがやっているような「寝ながら売れる仕組み」が完成する。
+        全部同時にやる必要はない。まずSTAGE 3の「決済→納品」の自動化だけでも始めてみて。
+        それだけで作業時間が大幅に削減できる。
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 7: CLAUDE CONNECT ===== -->
+  <section class="section fade-in" id="claude-connect">
+    <div class="chapter-number">07</div>
+    <div class="section-label">Claude連携設定</div>
+    <h2 class="section-title">ClaudeをZapier/Makeに<br>接続する方法</h2>
+    <p class="section-desc">
+      ClaudeとZapier/Makeを接続すれば、フロー上のどのタイミングでもAIの力が使えるようになる。設定方法を画面付きで完全解説する。
+    </p>
+
+    <!-- Claude in Zapier Mockup -->
+    <div class="mockup-section">
+      <div class="mockup-label">📸 スクリーン③ ZapierでClaude（Anthropic）コネクタを選択する画面</div>
+      <div class="mockup-container">
+        <div class="browser-bar">
+          <div class="browser-dots">
+            <div class="browser-dot dot-r"></div>
+            <div class="browser-dot dot-y"></div>
+            <div class="browser-dot dot-g"></div>
+          </div>
+          <div class="browser-url">🔒 zapier.com/app/editor/new-zap/action</div>
+        </div>
+        <div class="mockup-content">
+          <div style="font-size:14px; color:var(--text2); margin-bottom:16px; font-weight:600;">アクションアプリを選択してください</div>
+          <div class="ui-input">
+            <span>🔍</span>
+            <span class="placeholder">「Claude」または「Anthropic」で検索…</span>
+          </div>
+          <div class="app-search-grid">
+            <div class="app-search-item" style="border-color:var(--border2); background:rgba(124,58,237,0.1);">
+              <span class="app-em">🤖</span>
+              Claude (Anthropic)
+            </div>
+            <div class="app-search-item">
+              <span class="app-em">💬</span>
+              ChatGPT
+            </div>
+            <div class="app-search-item">
+              <span class="app-em">🌟</span>
+              Gemini
+            </div>
+            <div class="app-search-item">
+              <span class="app-em">📝</span>
+              Notion AI
+            </div>
+            <div class="app-search-item">
+              <span class="app-em">📧</span>
+              Gmail
+            </div>
+            <div class="app-search-item">
+              <span class="app-em">📱</span>
+              LINE
+            </div>
+            <div class="app-search-item">
+              <span class="app-em">💳</span>
+              Stripe
+            </div>
+            <div class="app-search-item">
+              <span class="app-em">📋</span>
+              Notion
+            </div>
+          </div>
+          <div style="margin-top:20px; padding:16px; background:rgba(124,58,237,0.08); border:1px solid var(--border2); border-radius:12px;">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+              <div style="font-size:28px;">🤖</div>
+              <div>
+                <div style="font-size:15px; font-weight:700; color:#fff;">Claude (Anthropic)</div>
+                <div style="font-size:12px; color:var(--text3);">AIアシスタント・テキスト生成</div>
+              </div>
+            </div>
+            <div style="font-size:13px; color:var(--text2); margin-bottom:12px;">
+              利用可能なアクション：
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <span style="background:rgba(124,58,237,0.15); color:var(--accent3); padding:4px 12px; border-radius:8px; font-size:12px; border:1px solid var(--border2);">Send Message</span>
+              <span style="background:rgba(124,58,237,0.15); color:var(--accent3); padding:4px 12px; border-radius:8px; font-size:12px; border:1px solid var(--border2);">Generate Text</span>
+              <span style="background:rgba(124,58,237,0.15); color:var(--accent3); padding:4px 12px; border-radius:8px; font-size:12px; border:1px solid var(--border2);">Summarize Content</span>
+              <span style="background:rgba(124,58,237,0.15); color:var(--accent3); padding:4px 12px; border-radius:8px; font-size:12px; border:1px solid var(--border2);">Classify Text</span>
+            </div>
+            <div style="margin-top:16px;">
+              <div class="ui-btn ui-btn-primary">このアプリを選択 →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="caption">ZapierでClaude（Anthropic）を検索すると、公式コネクタが表示される。「このアプリを選択」でClaudeをZapのアクションとして設定できる。</p>
+    </div>
+
+    <!-- API Key Setup -->
+    <div class="mockup-section" style="margin-top:32px;">
+      <div class="mockup-label">📸 スクリーン④ Claude APIキーの設定画面</div>
+      <div class="mockup-container">
+        <div class="browser-bar">
+          <div class="browser-dots">
+            <div class="browser-dot dot-r"></div>
+            <div class="browser-dot dot-y"></div>
+            <div class="browser-dot dot-g"></div>
+          </div>
+          <div class="browser-url">🔒 zapier.com/app/editor/auth/claude</div>
+        </div>
+        <div class="mockup-content">
+          <div style="font-size:16px; font-weight:700; color:#fff; margin-bottom:8px;">🔐 Claude (Anthropic) アカウントを接続</div>
+          <div style="font-size:13px; color:var(--text2); margin-bottom:24px;">APIキーを入力してClaudeアカウントを認証してください</div>
+
+          <div style="margin-bottom:16px;">
+            <div style="font-size:12px; color:var(--text3); margin-bottom:6px; font-weight:600;">API KEY</div>
+            <div class="ui-input" style="font-family:monospace; letter-spacing:2px;">
+              sk-ant-api03-••••••••••••••••••••••••••••••••••••
+            </div>
+            <div style="font-size:11px; color:var(--text3); margin-top:4px;">
+              📍 APIキーの取得場所：console.anthropic.com → API Keys → Create Key
+            </div>
+          </div>
+
+          <div class="info-box info-tip" style="margin:16px 0;">
+            <span class="info-box-icon">💡</span>
+            <div style="font-size:13px;">
+              <strong>APIキーの取得手順</strong>：<br>
+              ① console.anthropic.com にアクセス<br>
+              ② 左メニュー「API Keys」をクリック<br>
+              ③「Create Key」でキーを生成<br>
+              ④ 生成されたキー（sk-ant-api03-…）をコピー<br>
+              ⑤ このフォームに貼り付けて「接続」
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px;">
+            <div class="ui-btn ui-btn-primary">接続してテスト →</div>
+            <div class="ui-btn ui-btn-outline">キャンセル</div>
+          </div>
+        </div>
+      </div>
+      <p class="caption">Claude APIキーをZapierに入力する画面。console.anthropic.comで発行したAPIキーを貼り付けて「接続してテスト」をクリックすれば連携完了。</p>
+    </div>
+
+    <!-- Prompt Setup -->
+    <div class="mockup-section" style="margin-top:32px;">
+      <div class="mockup-label">📸 スクリーン⑤ Claudeへのプロンプト設定画面（Zapier）</div>
+      <div class="mockup-container">
+        <div class="browser-bar">
+          <div class="browser-dots">
+            <div class="browser-dot dot-r"></div>
+            <div class="browser-dot dot-y"></div>
+            <div class="browser-dot dot-g"></div>
+          </div>
+          <div class="browser-url">🔒 zapier.com/app/editor/action/claude/config</div>
+        </div>
+        <div class="mockup-content">
+          <div style="font-size:15px; font-weight:700; color:#fff; margin-bottom:20px;">🤖 Claude アクション設定</div>
+
+          <div style="margin-bottom:16px;">
+            <div style="font-size:12px; color:var(--text3); margin-bottom:6px; font-weight:600;">MODEL</div>
+            <div class="ui-input">claude-sonnet-4-20250514 （推奨）</div>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <div style="font-size:12px; color:var(--text3); margin-bottom:6px; font-weight:600;">SYSTEM PROMPT（Claudeへの役割指示）</div>
+            <div style="background:rgba(0,0,0,0.4); border:1px solid var(--border); border-radius:8px; padding:14px; font-size:13px; color:var(--text2); line-height:1.7; min-height:80px;">
+              あなたは日本語のコンテンツ販売専門家です。心理学の知見を活かした、共感から始まり行動を促す文章を書いてください。
+              口調は「ぼく」一人称で、短文と長文を交互に使うリズム感のある文体で。
+            </div>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <div style="font-size:12px; color:var(--text3); margin-bottom:6px; font-weight:600;">USER MESSAGE（各実行時のプロンプト）</div>
+            <div style="background:rgba(0,0,0,0.4); border:1px solid var(--border); border-radius:8px; padding:14px; font-size:13px; color:var(--text2); line-height:1.7; min-height:80px;">
+              <span style="color:var(--gold);">[LINE登録者名: {{1.display_name}}]</span> さんへのウェルカムメッセージを150文字で書いてください。
+              テーマ：心理学を使ってコンテンツ販売の売上を上げる方法。
+              フレンドリーで温かみのある文体で。
+            </div>
+          </div>
+
+          <div class="info-box info-tip" style="margin:16px 0;">
+            <span class="info-box-icon">💡</span>
+            <div style="font-size:13px;">
+              <strong>ポイント</strong>：<span style="color:var(--gold)">{{1.display_name}}</span> のような変数を使うことで、前のステップから取得したデータ（LINEのユーザー名など）をプロンプトに動的に埋め込める。これがパーソナライズの鍵。
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="caption">Claudeへの指示（プロンプト）設定画面。System Promptに役割を設定し、User Messageに動的変数（{{変数名}}）を使うことで個別対応した文章を自動生成できる。</p>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 8: ZAPIER GUIDE ===== -->
+  <section class="section fade-in" id="zapier-guide">
+    <div class="chapter-number">08</div>
+    <div class="section-label">操作マニュアル①</div>
+    <h2 class="section-title">Zapier 完全操作手順</h2>
+    <p class="section-desc">
+      実際に「Stripe決済→Claudeで納品メール生成→Gmail送信」のZapを作る手順を、ステップごとに解説する。
+    </p>
+
+    <div class="steps-container">
+
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h3>zapier.comでアカウントを作成・ログイン</h3>
+          <p>
+            zapier.com にアクセスして、Googleアカウントでサインアップするのが最速。
+            無料プランで始めて、まず1つ目のZapを完成させることを目標にしよう。
+          </p>
+          <div class="step-mockup">
+            <div class="browser-bar">
+              <div class="browser-dots">
+                <div class="browser-dot dot-r"></div>
+                <div class="browser-dot dot-y"></div>
+                <div class="browser-dot dot-g"></div>
+              </div>
+              <div class="browser-url">🔒 zapier.com/sign-up</div>
+            </div>
+            <div class="step-screen">
+              <div style="text-align:center; padding:20px;">
+                <div style="font-size:32px; font-weight:900; color:#ff6b35; font-family:'Space Grotesk'; margin-bottom:16px;">⚡ Zapier</div>
+                <div style="font-size:14px; color:var(--text2); margin-bottom:20px;">仕事を自動化して、もっと大切なことに時間を使おう</div>
+                <div class="ui-btn" style="background:#4285f4; color:#fff; display:inline-flex; margin:0 auto;">
+                  <span>G</span> Googleでサインアップ（推奨）
+                </div>
+                <div style="font-size:12px; color:var(--text3); margin-top:12px;">またはメールアドレスで登録</div>
+              </div>
+            </div>
+          </div>
+          <p class="caption">Zapierのサインアップ画面。Googleアカウントでのサインアップが最速でおすすめ。</p>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h3>「+ Create Zap」で新しいZapを作成</h3>
+          <p>
+            ダッシュボード右上の「+ Create Zap」または「Create」ボタンをクリック。
+            Zapier AIが自動でZapを提案してくれる機能もあるが、最初は手動で作るのがおすすめ。
+            フローの仕組みを理解するためにも。
+          </p>
+          <div class="info-box info-tip">
+            <span class="info-box-icon">💡</span>
+            <div>
+              Zapierには「テンプレート」機能があり、人気の自動化テンプレートがあらかじめ用意されている。
+              「Stripe + Gmail」や「Notion + Gmail」などのテンプレートを使うと初心者でも5分で完成できる。
+              まずはテンプレートから始めて、カスタマイズしていくのも効率的な方法だ。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h3>Triggerを設定する（例：Stripe）</h3>
+          <p>
+            「1. Trigger」セクションで「App & Event」を選択。
+            検索ボックスに「Stripe」と入力してStripeアプリを選ぶ。
+            イベントは「Payment Intent」の「Succeeded」を選択。
+            これで「Stripeで決済成功」がトリガーになる。
+          </p>
+          <div class="step-mockup">
+            <div class="browser-bar">
+              <div class="browser-dots">
+                <div class="browser-dot dot-r"></div>
+                <div class="browser-dot dot-y"></div>
+                <div class="browser-dot dot-g"></div>
+              </div>
+              <div class="browser-url">🔒 zapier.com/app/editor/trigger</div>
+            </div>
+            <div class="step-screen">
+              <div style="display:flex; gap:16px; align-items:flex-start;">
+                <div style="background:rgba(99,91,255,0.15); border:2px solid rgba(99,91,255,0.4); border-radius:12px; padding:20px; flex:1;">
+                  <div style="font-size:13px; color:var(--text3); margin-bottom:8px; font-weight:600;">TRIGGER APP</div>
+                  <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+                    <div style="width:36px; height:36px; background:rgba(99,91,255,0.3); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:18px;">💳</div>
+                    <div>
+                      <div style="font-size:14px; font-weight:700; color:#fff;">Stripe</div>
+                      <div style="font-size:11px; color:var(--text3);">決済・サブスクリプション管理</div>
+                    </div>
+                  </div>
+                  <div style="font-size:12px; color:var(--text3); margin-bottom:6px;">TRIGGER EVENT</div>
+                  <div class="ui-input" style="margin-bottom:0">Payment Intent - Succeeded ✓</div>
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:center; gap:8px; padding-top:40px;">
+                  <div style="width:2px; height:40px; background:linear-gradient(180deg, var(--accent), var(--teal));"></div>
+                  <div style="font-size:18px;">↓</div>
+                </div>
+                <div style="background:rgba(124,58,237,0.08); border:1px solid var(--border); border-radius:12px; padding:20px; flex:1; opacity:0.6;">
+                  <div style="font-size:13px; color:var(--text3); margin-bottom:8px; font-weight:600;">ACTION（次のステップ）</div>
+                  <div style="font-size:13px; color:var(--text3);">アクションアプリを選択…</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="caption">Triggerの設定画面。Stripeアプリを選択し、イベントとして「Payment Intent - Succeeded」を選ぶことで、決済完了をトリガーにできる。</p>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h3>Actionを追加する（Claude AIで納品メール生成）</h3>
+          <p>
+            「+ Action」をクリックして次のアクションを追加。
+            検索ボックスに「Claude」または「Anthropic」と入力。
+            アクションは「Send Message」または「Generate Text」を選択。
+            プロンプトにStripeから取得した顧客情報（名前・購入商品）を変数として埋め込む。
+          </p>
+
+          <div class="code-block">
+            <span class="code-label">プロンプト例</span>
+            <span class="code-comment">// System Prompt</span><br>
+            <span class="code-str">あなたはプロのコンテンツクリエイターです。購入者への心のこもった納品メールを書いてください。</span><br><br>
+            <span class="code-comment">// User Message（Stripeの変数を埋め込む）</span><br>
+            <span class="code-key">購入者名</span>: <span class="code-val">{{1.customer_name}}</span><br>
+            <span class="code-key">購入商品</span>: <span class="code-val">{{1.product_name}}</span><br>
+            <span class="code-key">金額</span>: <span class="code-val">{{1.amount}}</span>円<br><br>
+            上記の情報をもとに、300文字程度の感謝と納品の案内メールを書いてください。<br>
+            件名も含めて出力してください。
+          </div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h3>最終Actionを設定する（Gmail送信）</h3>
+          <p>
+            さらに「+ Action」でGmailを追加。アクションは「Send Email」を選択。
+            「To」には Stripeから取得した顧客メールアドレスを設定。
+            「Subject」と「Body」にはClaudeが生成した内容の変数（{{2.output}}など）を設定する。
+            これで「決済→AI生成→Gmail送信」の3ステップZapが完成する。
+          </p>
+
+          <div class="step-mockup">
+            <div class="browser-bar">
+              <div class="browser-dots">
+                <div class="browser-dot dot-r"></div>
+                <div class="browser-dot dot-y"></div>
+                <div class="browser-dot dot-g"></div>
+              </div>
+              <div class="browser-url">🔒 zapier.com/app/editor/action/gmail</div>
+            </div>
+            <div class="step-screen">
+              <div style="font-size:14px; font-weight:700; color:#fff; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+                <span>📧</span> Gmail - Send Email 設定
+              </div>
+              <div style="margin-bottom:12px;">
+                <div style="font-size:11px; color:var(--text3); margin-bottom:4px;">TO（宛先）</div>
+                <div class="ui-input" style="background:rgba(6,182,212,0.08); border-color:rgba(6,182,212,0.3);">
+                  <span style="background:rgba(6,182,212,0.2); color:var(--teal); padding:2px 8px; border-radius:4px; font-size:12px;">{{1.customer_email}}</span>
+                  <span style="color:var(--text3); font-size:12px; margin-left:4px;">Stripe: Customer Email</span>
+                </div>
+              </div>
+              <div style="margin-bottom:12px;">
+                <div style="font-size:11px; color:var(--text3); margin-bottom:4px;">SUBJECT（件名）</div>
+                <div class="ui-input" style="background:rgba(124,58,237,0.08); border-color:var(--border2);">
+                  <span style="background:rgba(124,58,237,0.2); color:var(--accent3); padding:2px 8px; border-radius:4px; font-size:12px;">{{2.subject}}</span>
+                  <span style="color:var(--text3); font-size:12px; margin-left:4px;">Claude: 生成された件名</span>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:var(--text3); margin-bottom:4px;">BODY（本文）</div>
+                <div class="ui-input" style="min-height:60px; align-items:flex-start; background:rgba(124,58,237,0.08); border-color:var(--border2);">
+                  <span style="background:rgba(124,58,237,0.2); color:var(--accent3); padding:2px 8px; border-radius:4px; font-size:12px;">{{2.output}}</span>
+                  <span style="color:var(--text3); font-size:12px; margin-left:4px;">Claude: 生成されたメール本文</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="caption">Gmail送信アクションの設定。宛先にStripeの顧客メール変数、件名・本文にClaudeが生成したテキストの変数を設定するだけ。これで完全自動化が完成する。</p>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <h3>テスト実行して公開する</h3>
+          <p>
+            各ステップの「Test」ボタンをクリックして動作を確認。
+            全ステップのテストが完了したら、右上の「Publish」ボタンを押して公開。
+            Zapがオンになれば、以降はStripeで決済があるたびに自動でClaudeがメールを生成し、Gmailが送信する。
+          </p>
+          <div class="info-box info-success">
+            <span class="info-box-icon">✅</span>
+            <div>
+              <strong>完成！</strong>このZapが稼働し始めると、あなたが寝ていても、外出中でも、Stripeで決済が入った瞬間にClaudeが個別の感謝メールを生成してGmailで自動送信してくれる。
+              ぼくが最初にこれを設定したとき、翌朝起きたら3件の購入があって、全部自動で納品されていた。これが自動化の感動体験だ。
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== SECTION 9: MAKE GUIDE ===== -->
+  <section class="section fade-in" id="make-guide">
+    <div class="chapter-number">09</div>
+    <div class="section-label">操作マニュアル②</div>
+    <h2 class="section-title">Make 完全操作手順</h2>
+    <p class="section-desc">
+      Makeで「LINE登録→条件分岐→Claude AI生成→Notion記録」の複雑なシナリオを構築する手順を解説する。Zapierより複雑だが、慣れれば圧倒的に表現力が高い。
+    </p>
+
+    <!-- Make New Scenario -->
+    <div class="mockup-section">
+      <div class="mockup-label">📸 スクリーン⑥ Makeで新規シナリオを作成する画面</div>
+      <div class="mockup-container">
+        <div class="browser-bar">
+          <div class="browser-dots">
+            <div class="browser-dot dot-r"></div>
+            <div class="browser-dot dot-y"></div>
+            <div class="browser-dot dot-g"></div>
+          </div>
+          <div class="browser-url">🔒 make.com/app/scenarios</div>
+        </div>
+        <div class="mockup-content">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+            <div>
+              <div style="font-size:18px; font-weight:800; color:#fff; margin-bottom:4px;">マイシナリオ</div>
+              <div style="font-size:13px; color:var(--text3);">4件のシナリオが稼働中</div>
+            </div>
+            <div class="ui-btn ui-btn-purple">＋ 新規シナリオ作成</div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:16px;">
+            <div style="background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:14px; padding:20px;">
+              <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+                <div style="width:8px; height:8px; border-radius:50%; background:var(--green);"></div>
+                <div style="font-size:13px; font-weight:600; color:#fff;">LINE→Notion顧客管理</div>
+              </div>
+              <div style="font-size:11px; color:var(--text3); margin-bottom:8px;">最終実行: 2分前 ｜ 今月 2,341回</div>
+              <div style="display:flex; gap:8px;">
+                <span class="funnel-tag tag-line" style="font-size:10px;">LINE</span>
+                <span class="funnel-tag tag-notion" style="font-size:10px;">Notion</span>
+                <span class="funnel-tag tag-claude" style="font-size:10px;">Claude</span>
+              </div>
+            </div>
+            <div style="background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:14px; padding:20px;">
+              <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+                <div style="width:8px; height:8px; border-radius:50%; background:var(--green);"></div>
+                <div style="font-size:13px; font-weight:600; color:#fff;">Stripe決済完全自動化</div>
+              </div>
+              <div style="font-size:11px; color:var(--text3); margin-bottom:8px;">最終実行: 14分前 ｜ 今月 487回</div>
+              <div style="display:flex; gap:8px;">
+                <span class="funnel-tag tag-stripe" style="font-size:10px;">Stripe</span>
+                <span class="funnel-tag tag-notion" style="font-size:10px;">Notion</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="caption">Makeのシナリオ一覧画面。「新規シナリオ作成」をクリックして空のキャンバスから自動化フローを設計する。稼働中シナリオは緑のインジケーターで確認できる。</p>
+    </div>
+
+    <div class="steps-container" style="margin-top:40px;">
+
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h3>空のキャンバスで最初のモジュールを追加</h3>
+          <p>
+            新規シナリオを作成すると空のキャンバスが表示される。
+            中央の「+」ボタンをクリックして最初のモジュール（トリガー）を追加。
+            アプリ検索で「Webhooks」を選んで「Custom webhook」を選択するのが汎用的でおすすめ。
+            生成されたWebhook URLをLINEやStripeの通知先に設定すれば、それがトリガーになる。
+          </p>
+          <div class="info-box info-tip">
+            <span class="info-box-icon">💡</span>
+            <div>
+              <strong>Webhookとは？</strong>
+              特定のURLにデータが送られてきたとき、そのデータを受け取ってMakeのシナリオを起動する仕組み。
+              LINEからの通知、Stripeの決済完了通知など、様々なサービスがWebhookでデータを送信できる。
+              この「受け取り口」をMakeで作って、そのURLを各サービスに登録するだけでOK。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h3>RouterモジュールでABの条件分岐を設定</h3>
+          <p>
+            Makeの最大の武器が「Router（ルーター）」による条件分岐。
+            「+ ボタン」でRouterを追加すると、複数の経路に分岐できる。
+            例：「LINE登録者が初回登録（A経路）か再登録（B経路）かで処理を変える」という分岐が1つのシナリオで完結する。
+            これがZapierより圧倒的に表現力が高いところ。
+          </p>
+
+          <div class="step-mockup">
+            <div class="browser-bar">
+              <div class="browser-dots">
+                <div class="browser-dot dot-r"></div>
+                <div class="browser-dot dot-y"></div>
+                <div class="browser-dot dot-g"></div>
+              </div>
+              <div class="browser-url">🔒 make.com/app/scenarios/edit/router</div>
+            </div>
+            <div class="step-screen" style="min-height:160px;">
+              <div style="font-size:13px; color:var(--text2); margin-bottom:16px;">Routerモジュール設定：フィルター条件</div>
+              <div style="display:flex; gap:16px; align-items:center;">
+                <div style="background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:14px; flex:1;">
+                  <div style="font-size:11px; color:var(--teal); margin-bottom:6px; font-weight:700;">Route A（初回登録者）</div>
+                  <div style="font-size:12px; color:var(--text2);">条件：<span style="color:var(--gold)">1.event</span> = <span style="color:var(--green)">"follow"</span></div>
+                  <div style="font-size:11px; color:var(--text3); margin-top:6px;">→ ウェルカムメッセージを送る</div>
+                </div>
+                <div style="color:var(--text3); font-size:20px;">⇕</div>
+                <div style="background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:14px; flex:1;">
+                  <div style="font-size:11px; color:var(--pink); margin-bottom:6px; font-weight:700;">Route B（ブロック解除）</div>
+                  <div style="font-size:12px; color:var(--text2);">条件：<span style="color:var(--gold)">1.event</span> = <span style="color:var(--green)">"unblock"</span></div>
+                  <div style="font-size:11px; color:var(--text3); margin-top:6px;">→ 復活キャンペーンメッセージ送信</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="caption">RouterモジュールでRoute AとRoute Bに分岐する設定。受け取ったデータの値によって処理を振り分けることができる。</p>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h3>HTTP モジュールでClaude APIを直接呼び出す</h3>
+          <p>
+            Makeには公式のClaudeコネクタがないため、「HTTP」モジュールを使ってClaude APIを直接呼び出す。
+            難しそうに見えるが、設定するのはURL・ヘッダー・JSONボディの3つだけ。
+            一度設定してしまえばあとは使い回せる。
+          </p>
+
+          <div class="code-block">
+            <span class="code-label">HTTP モジュール設定値</span>
+            <span class="code-comment">// URL</span><br>
+            <span class="code-str">https://api.anthropic.com/v1/messages</span><br><br>
+            <span class="code-comment">// Headers</span><br>
+            <span class="code-key">x-api-key</span>: <span class="code-val">sk-ant-api03-YOUR_KEY_HERE</span><br>
+            <span class="code-key">anthropic-version</span>: <span class="code-val">2023-06-01</span><br>
+            <span class="code-key">content-type</span>: <span class="code-val">application/json</span><br><br>
+            <span class="code-comment">// Body（JSON）</span><br>
+            {<br>
+            &nbsp;&nbsp;<span class="code-key">"model"</span>: <span class="code-str">"claude-sonnet-4-20250514"</span>,<br>
+            &nbsp;&nbsp;<span class="code-key">"max_tokens"</span>: <span class="code-val">1024</span>,<br>
+            &nbsp;&nbsp;<span class="code-key">"messages"</span>: [{<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-key">"role"</span>: <span class="code-str">"user"</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-key">"content"</span>: <span class="code-str">"{{1.display_name}}さんへのウェルカムメッセージを書いて"</span><br>
+            &nbsp;&nbsp;}]<br>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h3>スケジューリングとテスト実行で完成</h3>
+          <p>
+            シナリオ下部のスケジュール設定で「即時（Webhookトリガーの場合）」か「定期実行（〇分ごと）」かを設定。
+            「Run once（テスト実行）」ボタンでテストデータを送って動作確認。
+            問題なければ「Scheduling ON」にして本番稼働させる。
+            Make無料プランで月1,000オペレーションまで使えるので、まずはここから始めよう。
+          </p>
+
+          <div class="info-box info-success">
+            <span class="info-box-icon">✅</span>
+            <div>
+              <strong>Make完成のポイント</strong>：キャンバス上のすべてのモジュールに緑のチェックマークがついたらOK。
+              赤い警告が出たモジュールはクリックしてエラー内容を確認して修正しよう。
+              最初は難しく感じるが、2〜3個シナリオを作ると一気に理解が深まる。
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== SECTION 10: ADVANCED ===== -->
+  <section class="section fade-in" id="advanced">
+    <div class="chapter-number">10</div>
+    <div class="section-label">上級テクニック</div>
+    <h2 class="section-title">応用・上級設定<br>AI自動化の最前線</h2>
+    <p class="section-desc">
+      基本を理解したら、次のレベルに進もう。ClaudeとZapier/Makeを組み合わせた上級テクニックを紹介する。
+    </p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot">🧠</div>
+        <div class="tl-content">
+          <h4>テクニック①：Claudeにコンテキストを記憶させる（会話型自動化）</h4>
+          <p>
+            通常のZap/Makeではクロードへの指示は1回限りだが、NotionやGoogleスプレッドシートに
+            過去のやり取りや顧客情報を保存しておき、毎回それをプロンプトに含める設計にすると
+            「記憶を持ったAI顧客対応」が実現できる。LINEでの問い合わせに対して、
+            その顧客の購入履歴・登録日・過去の質問をNotionから引き出してClaudeに渡すと、
+            個別対応の精度が劇的に上がる。
+          </p>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot">🔀</div>
+        <div class="tl-content">
+          <h4>テクニック②：Claudeで「分類」をして処理を分岐させる</h4>
+          <p>
+            受け取ったLINEメッセージをClaudeに「このメッセージは：A.購入相談 / B.サポート依頼 / C.その他 のどれか？JSONで答えてください」
+            と分類させて、その結果でMakeのRouterが分岐する設計。
+            これによってAI駆動の賢いカスタマーサポート自動化が実現できる。
+            人間が読んで振り分けていた作業が完全に自動化される。
+          </p>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot">⚡</div>
+        <div class="tl-content">
+          <h4>テクニック③：Claude + Zapierで「SNS投稿→バイラルチェック→セール展開」を自動化</h4>
+          <p>
+            スレッズの投稿データを定期取得（Zapier）→Claudeがエンゲージメントデータをもとにバイラルポテンシャルを分析
+            →「このポストはバイラル中」と判断したら自動でLINEにセールスメッセージを配信。
+            好調な投稿に乗っかって即売上に変える、というリアルタイム連動設計が実現できる。
+          </p>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot">📊</div>
+        <div class="tl-content">
+          <h4>テクニック④：ClaudeでA/Bテストを自動判定して最適化</h4>
+          <p>
+            LINEメッセージのAパターンとBパターンを交互に送って開封率・クリック率を記録。
+            週次でClaudeが「どちらのパターンが良かったか、なぜか」を分析してNotionにレポート保存。
+            次の配信では勝利パターンを自動採用する。マーケティングの改善サイクルがAIで完全自動化される。
+          </p>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot">🎯</div>
+        <div class="tl-content">
+          <h4>テクニック⑤：Claude + PayPalのMakeシナリオで国際販売を自動化</h4>
+          <p>
+            PayPal決済完了→言語自動判定（ClaudeのJSON出力）→日本語/英語で納品メールを自動生成→
+            送信。さらに国際顧客はNotionの別DBに自動仕分けして、その後のフォローメールも
+            言語に合わせて自動送信。海外への販売でも同じ仕組みで対応できる。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box info-leo" style="margin-top:40px;">
+      <span class="info-box-icon">💬</span>
+      <div>
+        上級テクニックを見て「難しそう」と思った人へ。分かる。ぼくも最初はそう思った。
+        でも、いきなり全部やらなくていい。まず「Stripe決済→Gmail送信」だけの2ステップZapから始めてみて。
+        それが動いた瞬間に「これ、もっとできる」という実感が生まれる。その感動を体験してから次のステップに進めばいい。
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 11: PRICING ===== -->
+  <section class="section fade-in" id="pricing">
+    <div class="chapter-number">11</div>
+    <div class="section-label">料金プラン</div>
+    <h2 class="section-title">どのプランを<br>選べばいいか</h2>
+    <p class="section-desc">
+      ZapierとMakeの料金を整理する。コンテンツ販売の規模に合わせて最適なプランを選ぼう。
+    </p>
+
+    <div class="price-grid">
+      <div class="price-card">
+        <div class="price-tool">⚡ ZAPIER</div>
+        <div class="price-plan">Free プラン</div>
+        <div class="price-amount">$0<span>/月</span></div>
+        <div class="price-per">永続無料</div>
+        <ul class="price-features">
+          <li>月100タスクまで</li>
+          <li>シングルステップZapのみ</li>
+          <li>基本アプリ連携</li>
+          <li>Claude連携可能（タスク内）</li>
+          <li>Zap公開15分ごとに更新</li>
+        </ul>
+        <div style="margin-top:20px; font-size:12px; color:var(--text3);">
+          👉 試しに使うなら十分。月100タスクはすぐ上限になるので注意。
+        </div>
+      </div>
+
+      <div class="price-card featured">
+        <div class="price-tool">⚡ ZAPIER</div>
+        <div class="price-plan">Starter プラン</div>
+        <div class="price-amount">$20<span>/月〜</span></div>
+        <div class="price-per">年払いで約$16/月</div>
+        <ul class="price-features">
+          <li>月750タスクまで</li>
+          <li>マルチステップZap対応</li>
+          <li>Filter・Formatter機能</li>
+          <li>全Claude機能フル活用</li>
+          <li>2分ごとにZap更新</li>
+        </ul>
+        <div style="margin-top:20px; font-size:12px; color:var(--text3);">
+          👉 コンテンツ販売をちゃんと始めるならこのプランから。
+        </div>
+      </div>
+
+      <div class="price-card">
+        <div class="price-tool">🟣 MAKE</div>
+        <div class="price-plan">Free プラン</div>
+        <div class="price-amount">$0<span>/月</span></div>
+        <div class="price-per">永続無料</div>
+        <ul class="price-features">
+          <li>月1,000オペレーション</li>
+          <li>シナリオ数無制限</li>
+          <li>全アプリ連携可能</li>
+          <li>HTTP module（Claude API直結）</li>
+          <li>15分ごとのポーリング</li>
+        </ul>
+        <div style="margin-top:20px; font-size:12px; color:var(--text3);">
+          👉 Zapierより無料枠が断然多い。まずMakeを試すなら無料プランで十分体験できる。
+        </div>
+      </div>
+
+      <div class="price-card">
+        <div class="price-tool">🟣 MAKE</div>
+        <div class="price-plan">Core プラン</div>
+        <div class="price-amount">$9<span>/月〜</span></div>
+        <div class="price-per">年払い（月払いは$10.59）</div>
+        <ul class="price-features">
+          <li>月10,000オペレーション</li>
+          <li>シナリオ数無制限</li>
+          <li>高速実行（1分ごと）</li>
+          <li>実行履歴30日保存</li>
+          <li>優先サポート</li>
+        </ul>
+        <div style="margin-top:20px; font-size:12px; color:var(--text3);">
+          👉 月額1,300円ほどで1万オペレーション。コスパ最強のプラン。
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box info-warn" style="margin-top:32px;">
+      <span class="info-box-icon">⚠️</span>
+      <div>
+        <strong>Claude APIの別途費用に注意</strong><br>
+        ZapierやMakeの料金とは別に、Claude APIの利用料金（Anthropic）が発生する。
+        Claude Sonnet使用時、入力100万トークンで約$3。
+        コンテンツ販売用途（ウェルカムメール・投稿生成など）では月数百円〜数千円程度が目安。
+        claude.aiのProプランとは別で、console.anthropic.comでAPIクレジットを購入する必要がある。
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 12: ROADMAP ===== -->
+  <section class="section fade-in" id="roadmap">
+    <div class="chapter-number">12</div>
+    <div class="section-label">実践ロードマップ</div>
+    <h2 class="section-title">今日から始める<br>30日間ロードマップ</h2>
+    <p class="section-desc">
+      「よし、やってみる」と思った人のために、最初の30日間で何をすべきかを具体的に書く。一気にやろうとしないで、1週間ずつ確実に積み上げていくことが大事だ。
+    </p>
+
+    <div class="text-grid-2">
+      <div class="text-box">
+        <h4>📅 Week 1（Day 1-7）：基盤を作る</h4>
+        <ul>
+          <li>Zapierアカウント作成（無料プラン）</li>
+          <li>Claude APIキーを取得・Zapierに登録</li>
+          <li>最初のZap：Stripe決済→Gmail送信を作成</li>
+          <li>テスト決済で動作確認</li>
+          <li>Makeアカウントも作成して並行学習</li>
+        </ul>
+      </div>
+      <div class="text-box">
+        <h4>📅 Week 2（Day 8-14）：AI生成を組み込む</h4>
+        <ul>
+          <li>ZapにClaudeアクションを追加</li>
+          <li>Claudeが個別の納品メールを生成するZap完成</li>
+          <li>プロンプトを磨いてAI生成の精度を向上</li>
+          <li>Notionへの顧客情報自動記録を追加</li>
+          <li>LINE公式アカウントとZapierを連携</li>
+        </ul>
+      </div>
+      <div class="text-box">
+        <h4>📅 Week 3（Day 15-21）：コンテンツ量産を自動化</h4>
+        <ul>
+          <li>毎朝9時にClaudeがスレッズ投稿文を生成するZap</li>
+          <li>生成された投稿をNotionのカレンダーDBに保存</li>
+          <li>Slackへの承認待ち通知フローを作成</li>
+          <li>LINEステップ配信の内容をClaudeで量産</li>
+          <li>週次KPIレポートの自動生成シナリオ（Make）</li>
+        </ul>
+      </div>
+      <div class="text-box">
+        <h4>📅 Week 4（Day 22-30）：収益最大化フローを完成</h4>
+        <ul>
+          <li>購入7日後フォローメール自動送信</li>
+          <li>ClaudeによるアップセルメールのAI生成</li>
+          <li>レビュー収集フォームと自動記録</li>
+          <li>全体ファネルの動作チェックと最適化</li>
+          <li>Makeで複雑な条件分岐シナリオに挑戦</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="info-box info-leo" style="margin-top:40px;">
+      <span class="info-box-icon">💬</span>
+      <div>
+        <strong style="color:var(--accent3); display:block; margin-bottom:8px;">最後にぼくから</strong>
+        ここまで読んでくれてありがとう。ここに書いたことを全部実践すれば、ぼくが実現している「寝ながら売れる仕組み」は必ず作れる。
+
+        大事なことをもう一度言う。完璧にやろうとしないこと。
+
+        まず1つ、「Stripe決済→Gmail送信」だけのZapを完成させて。そのZapが夜中に動いて自動で納品が完了する体験を一度してみて。
+        それだけで、あなたの自動化への理解と熱量が一気に変わるから。
+
+        ぼくもこれでトップになれた。やり方は全部見せた。あとはやるだけだ。
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA SECTION ===== -->
+  <section class="cta-section">
+    <div class="cta-bg"></div>
+    <div class="cta-content">
+      <h2>今すぐ<br>自動化を始めよう</h2>
+      <p>
+        ZapierとMakeは無料プランで今日から始められる。
+        まず1つのZapを動かすだけで、自動化の可能性が体感できる。
+      </p>
+      <div class="cta-buttons">
+        <a href="https://zapier.com" target="_blank" class="cta-btn cta-btn-main">⚡ Zapierを無料で始める</a>
+        <a href="https://make.com" target="_blank" class="cta-btn cta-btn-sec">🟣 Makeを無料で試す</a>
+        <a href="https://console.anthropic.com" target="_blank" class="cta-btn cta-btn-sec">🤖 Claude APIキーを取得</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Progress bar
+  const progressBar = document.getElementById('progressBar');
+  window.addEventListener('scroll', () => {
+    const total = document.body.scrollHeight - window.innerHeight;
+    const progress = (window.scrollY / total) * 100;
+    progressBar.style.width = progress + '%';
+  });
+
+  // Active nav based on scroll
+  const navItems = document.querySelectorAll('.nav-item');
+  const sections = document.querySelectorAll('section[id]');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navItems.forEach(item => item.classList.remove('active'));
+        const activeNav = document.querySelector(`.nav-item[href="#${entry.target.id}"]`);
+        if (activeNav) activeNav.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sections.forEach(section => observer.observe(section));
+
+  // Fade in animation
+  const fadeElements = document.querySelectorAll('.fade-in');
+  const fadeObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry, index) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, index * 100);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  fadeElements.forEach(el => fadeObserver.observe(el));
+
+  // Nav smooth scroll
+  navItems.forEach(item => {
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetId = item.getAttribute('href').substring(1);
+      const target = document.getElementById(targetId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
